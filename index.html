@@ -2182,4 +2182,87 @@ react-dom/cjs/react-dom.production.min.js:
    * LICENSE file in the root directory of this source tree.
    *)
 */
-</script><p style="text-align:center;font:12px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#5A6B82;margin:8px 16px 110px">College Fit Tool · Family Edition · © 2026 College Recruiting Standard<br>Your answers stay on this device. Nothing is sent anywhere.</p></body></html>
+</script><div id="fit-export" hidden style="max-width:640px;margin:8px auto 0;padding:0 16px;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+<div style="background:#fff;border:1px solid #D5DBE5;border-left:4px solid #C8A44D;border-radius:4px;padding:14px 16px">
+<p style="margin:0 0 4px;font-weight:700;font-size:15px;color:#10243E">Take your list with you</p>
+<p style="margin:0 0 12px;font-size:14px;line-height:1.5;color:#5C6B82">Save it as a spreadsheet file that opens in Excel, Google Sheets or Numbers. Or copy it and paste it into any spreadsheet.</p>
+<div style="display:flex;flex-wrap:wrap;gap:8px">
+<button type="button" id="fx-file" style="flex:1 1 200px;min-height:44px;border:0;border-radius:4px;background:#10243E;color:#fff;font:600 15px system-ui,-apple-system,sans-serif;cursor:pointer">Save for Excel or Sheets</button>
+<button type="button" id="fx-copy" style="flex:1 1 140px;min-height:44px;border:1px solid #10243E;border-radius:4px;background:#fff;color:#10243E;font:600 15px system-ui,-apple-system,sans-serif;cursor:pointer">Copy as a table</button>
+</div>
+<p id="fx-msg" role="status" style="margin:10px 0 0;font-size:13px;line-height:1.5;color:#1F7A4D;min-height:1px"></p>
+</div></div>
+<script>
+{
+  const box = document.getElementById('fit-export');
+  const msg = document.getElementById('fx-msg');
+  const DIMS = [['a', 'Academic'], ['t', 'Athletic'], ['f', 'Financial'], ['p', 'Personal'], ['g', 'Program']];
+  const read = k => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } };
+
+  function rows() {
+    const list = read('crs:fitlist:v1');
+    const state = read('crs:fit:v2') || {};
+    if (!list || !list.schools || !list.schools.length) return null;
+    const byId = {};
+    (state.saved || []).forEach(s => { byId[s.id] = s; });
+    const dimPct = (s, k) => {
+      const v = Object.entries((s && s.scores) || {}).filter(([q, n]) => q[0] === k && n >= 1 && n <= 4).map(([, n]) => n);
+      return v.length ? Math.round(v.reduce((a, b) => a + b, 0) / (4 * v.length) * 100) : '';
+    };
+    const schools = list.schools.slice().sort((x, y) => (y.fit ?? -1) - (x.fit ?? -1));
+    const head = ['Rank', 'School', 'City', 'State', 'Division', 'Conference', 'Public or private', 'Enrollment',
+      'Roster size', 'Fit score %', ...DIMS.map(d => d[1] + ' %'), 'Weakest area', 'Scoring'];
+    const body = schools.map((s, i) => [s.fit == null ? '' : i + 1, s.name, s.city, s.state, s.divisionDetail || s.division,
+      s.conference, s.type, s.enrollment ?? '', s.roster ?? '', s.fit ?? '',
+      ...DIMS.map(([k]) => dimPct(byId[s.fitId], k)), s.weakest, s.scored || 'Not scored yet']);
+    const top = (state.top5 || []);
+    const foot = [[], ['Sport', (list.team || '') + ' ' + (list.sport || '')],
+      ...top.map((t, i) => [i === 0 ? 'My top priorities' : '', (i + 1) + '. ' + t]),
+      ['Exported', new Date().toLocaleDateString()], ['Made with', 'College Fit Tool, College Recruiting Standard']];
+    return { all: [head, ...body, ...foot], sport: list.sport || 'list' };
+  }
+
+  const csvCell = v => { v = String(v ?? ''); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+  const say = t => { msg.textContent = t; };
+
+  document.getElementById('fx-file').addEventListener('click', async () => {
+    const r = rows(); if (!r) return say('Add a school to your list first.');
+    const csv = '﻿' + r.all.map(row => row.map(csvCell).join(',')).join('\r\n');
+    const name = 'College-Fit-List-' + r.sport.replace(/\W+/g, '-') + '-' + new Date().toISOString().slice(0, 10) + '.csv';
+    const file = new File([csv], name, { type: 'text/csv' });
+    try {
+      if (navigator.canShare && navigator.canShare({ files: [file] }) && /Mobi|Android|iPhone|iPad/.test(navigator.userAgent)) {
+        await navigator.share({ files: [file], title: 'My College Fit list' });
+        return say('Choose Save to Files, or open it in Excel or Google Sheets.');
+      }
+    } catch (e) { if (e && e.name === 'AbortError') return; }
+    try {
+      const url = URL.createObjectURL(file);
+      const a = document.createElement('a'); a.href = url; a.download = name;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+      say('Saved ' + name + '. Open it in Excel, or in Google Sheets choose File, Import.');
+    } catch (e) { say('This browser blocked the file. Use Copy as a table instead.'); }
+  });
+
+  document.getElementById('fx-copy').addEventListener('click', async () => {
+    const r = rows(); if (!r) return say('Add a school to your list first.');
+    const tsv = r.all.map(row => row.map(v => String(v ?? '').replace(/[\t\n]/g, ' ')).join('\t')).join('\n');
+    try { await navigator.clipboard.writeText(tsv); say('Copied. Paste it into the first cell of a blank sheet.'); }
+    catch (e) { say('Copy was blocked. Use Save for Excel or Sheets instead.'); }
+  });
+
+  let lastView = '';
+  const sync = () => {
+    const view = [...document.querySelectorAll('#root h2, #root h1')].map(e => e.textContent.trim()).join('|');
+    if (lastView && view !== lastView) { try { window.scrollTo(0, 0); } catch (e) {} }
+    lastView = view;
+    const h = [...document.querySelectorAll('#root h2')].some(e => e.textContent.trim() === 'My list');
+    const show = h && !!rows();
+    if (box.hidden === show) { box.hidden = !show; if (!show) say(''); }
+  };
+  new MutationObserver(sync).observe(document.getElementById('root'), { childList: true, subtree: true });
+  sync();
+}
+</script>
+<p style="text-align:center;font:12px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#5A6B82;margin:8px 16px 110px">College Fit Tool · Family Edition · © 2026 College Recruiting Standard<br>Your answers stay on this device. Nothing is sent anywhere.</p></body></html>
