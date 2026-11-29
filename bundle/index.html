@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>College Fit Bundle · College Recruiting Standard</title>
+<meta name="description" content="College Fit cards and the College Fit Tool in one app: talk it through, then score real schools.">
+<meta name="theme-color" content="#10243E">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="../icon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="College Fit">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#EEF1F6;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#10243E}
+.app{display:flex;flex-direction:column;height:100vh;height:100dvh}
+.bar{flex:none;background:#10243E;color:#fff;padding:8px 12px;display:flex;align-items:center;gap:10px}
+.brand{flex:none;font:600 13px/1.15 system-ui,-apple-system,sans-serif;letter-spacing:.02em}
+.brand small{display:block;font-weight:400;color:#B9C4D4;font-size:11px}
+.seg{flex:1;display:flex;background:#1D3556;border-radius:10px;padding:3px;max-width:420px;margin-left:auto}
+.seg button{flex:1;min-height:40px;border:0;border-radius:8px;background:transparent;color:#C9D2DE;font:600 15px system-ui,-apple-system,sans-serif;cursor:pointer}
+.seg button[aria-selected=true]{background:#fff;color:#10243E}
+.help{flex:none;width:40px;height:40px;border-radius:50%;border:1px solid #3A5378;background:transparent;color:#fff;font:600 18px system-ui;cursor:pointer}
+button:focus-visible{outline:3px solid #C8A44D;outline-offset:2px}
+.views{flex:1;position:relative;min-height:0}
+.views iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#EEF1F6}
+.views iframe[hidden]{display:none}
+.sheet{position:fixed;inset:0;background:rgba(10,20,35,.55);display:flex;align-items:flex-end;justify-content:center;z-index:10}
+.sheet[hidden]{display:none}
+.panel{background:#fff;width:100%;max-width:560px;max-height:92dvh;overflow:auto;border-radius:16px 16px 0 0;padding:22px 20px 26px}
+@media(min-width:600px){.sheet{align-items:center}.panel{border-radius:16px}}
+.panel h2{font:600 24px/1.2 "IBM Plex Serif",Georgia,serif;margin:0 0 6px}
+.panel p{margin:0 0 14px;font-size:15px;line-height:1.5;color:#3B4A60}
+.steps{margin:0 0 16px;padding:0;list-style:none;counter-reset:s}
+.steps li{counter-increment:s;position:relative;padding:0 0 12px 40px;font-size:15px;line-height:1.45}
+.steps li::before{content:counter(s);position:absolute;left:0;top:-2px;width:28px;height:28px;border-radius:50%;background:#C8A44D;color:#10243E;font-weight:700;display:grid;place-items:center;font-size:14px}
+table{width:100%;border-collapse:collapse;font-size:14px;margin:0 0 18px}
+th{text-align:left;font-size:12px;color:#5C6B82;font-weight:600;padding:6px 8px;border-bottom:2px solid #D5DBE5}
+td{padding:9px 8px;border-bottom:1px solid #E4E8EF;vertical-align:top}
+td:first-child{font-weight:600}
+.go{width:100%;min-height:48px;border:0;border-radius:6px;background:#10243E;color:#fff;font:600 16px system-ui,-apple-system,sans-serif;cursor:pointer}
+@media(max-width:380px){.brand small{display:none}.seg button{font-size:14px}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="bar">
+    <div class="brand">College Fit<small>Bundle · CRS</small></div>
+    <div class="seg" role="tablist" aria-label="Switch between cards and tool">
+      <button type="button" role="tab" id="tab-cards" aria-controls="v-cards" aria-selected="true">Fit Cards</button>
+      <button type="button" role="tab" id="tab-tool" aria-controls="v-tool" aria-selected="false">Fit Tool</button>
+    </div>
+    <button type="button" class="help" id="help" aria-label="How to use the bundle">?</button>
+  </header>
+  <main class="views">
+    <iframe id="v-cards" title="College Fit Edition cards" src="cards.html" allow="clipboard-write; web-share"></iframe>
+    <iframe id="v-tool" title="College Fit Tool" allow="clipboard-write; web-share" hidden></iframe>
+  </main>
+</div>
+
+<div class="sheet" id="guide" hidden role="dialog" aria-modal="true" aria-labelledby="g-title">
+  <div class="panel">
+    <h2 id="g-title">Talk it through, then score it</h2>
+    <p>The cards help your family figure out what matters. The tool turns those answers into scores for real schools. Use them together, one kind of fit at a time.</p>
+    <ol class="steps">
+      <li><b>Talk first.</b> In Fit Cards, play one kind of fit, such as Academic. Ten or fifteen minutes is plenty.</li>
+      <li><b>Then score.</b> Switch to Fit Tool and score your schools on the matching area while the conversation is fresh.</li>
+      <li><b>Save the gold cards for last.</b> They are your non-negotiables. Use them before you narrow your list.</li>
+    </ol>
+    <table>
+      <thead><tr><th>Fit Cards</th><th>Fit Tool</th></tr></thead>
+      <tbody>
+        <tr><td>Fit 1 · Academic</td><td>Academic</td></tr>
+        <tr><td>Fit 2 · Athletic</td><td>Athletic</td></tr>
+        <tr><td>Fit 3 · Campus &amp; social</td><td>Personal</td></tr>
+        <tr><td>Fit 4 · Financial</td><td>Financial</td></tr>
+        <tr><td>Fit 5 · Team culture</td><td>Program</td></tr>
+        <tr><td>Gold cards</td><td>Your top five priorities, and "If I never played a game here"</td></tr>
+      </tbody>
+    </table>
+    <p style="font-size:13px;color:#5C6B82">Everything stays on this device. Nothing is sent anywhere.</p>
+    <button type="button" class="go" id="g-close">Got it</button>
+  </div>
+</div>
+
+<script>
+{
+  const tabs = { cards: document.getElementById('tab-cards'), tool: document.getElementById('tab-tool') };
+  const views = { cards: document.getElementById('v-cards'), tool: document.getElementById('v-tool') };
+  const guide = document.getElementById('guide');
+  const store = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+                  set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
+
+  function show(which, push) {
+    if (which === 'tool' && !views.tool.src) views.tool.src = '../';
+    for (const k of ['cards', 'tool']) {
+      const on = k === which;
+      tabs[k].setAttribute('aria-selected', on);
+      views[k].hidden = !on;
+    }
+    store.set('crs:fitbundle:view', which);
+    if (push && location.hash !== '#' + which) history.replaceState(null, '', '#' + which);
+  }
+  tabs.cards.addEventListener('click', () => show('cards', true));
+  tabs.tool.addEventListener('click', () => show('tool', true));
+  document.querySelector('.seg').addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+      const next = tabs.cards.getAttribute('aria-selected') === 'true' ? 'tool' : 'cards';
+      show(next, true); tabs[next].focus();
+    }
+  });
+
+  const openGuide = () => { guide.hidden = false; guide.querySelector('.panel').scrollTop = 0; document.getElementById('g-close').focus({ preventScroll: true }); };
+  const closeGuide = () => { guide.hidden = true; store.set('crs:fitbundle:seen', '1'); };
+  document.getElementById('help').addEventListener('click', openGuide);
+  document.getElementById('g-close').addEventListener('click', closeGuide);
+  guide.addEventListener('click', e => { if (e.target === guide) closeGuide(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !guide.hidden) closeGuide(); });
+
+  // Cards that mention the College Fit Tool switch to the tool tab.
+  window.addEventListener('message', e => {
+    if (e.origin === location.origin && e.data === 'crs:show-fit-tool') show('tool', true);
+  });
+
+  const start = (location.hash || '').slice(1);
+  show(start === 'tool' || start === 'cards' ? start : (store.get('crs:fitbundle:view') || 'cards'), false);
+  if (!store.get('crs:fitbundle:seen')) openGuide();
+}
+</script>
+</body>
+</html>
